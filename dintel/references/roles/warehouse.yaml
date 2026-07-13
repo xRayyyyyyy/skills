@@ -1,0 +1,206 @@
+# 仓管日报配置 (warehouse)
+# 仓管角色：库存健康度、周转效率、出库异常、补货优先、滞销预警
+
+role:
+  id: warehouse
+  name: "仓管日报"
+  icon: "📦"
+  description: "库存健康度优先——什么该补、什么积压、周转如何"
+  header_gradient: ["#1a2980", "#26d0ce"]   # 蓝绿渐变
+
+# ── KPI 卡片（8 张） ──
+kpis:
+  - id: outbound_qty
+    label: "昨日出库"
+    icon: "📤"
+    format: number
+    compare: dod
+    priority: 1
+
+  - id: outbound_value
+    label: "出库金额"
+    icon: "💰"
+    format: money
+    compare: dod
+    priority: 2
+
+  - id: active_skus
+    label: "动销 SKU"
+    icon: "📊"
+    format: number
+    compare: dod
+    description: "昨日有出库记录的 SKU 数"
+    priority: 3
+
+  - id: low_stock_alerts
+    label: "低库存预警"
+    icon: "🔴"
+    format: number
+    compare: dod
+    alert: { gt: 50 }
+    description: "当前库存 < 安全库存的 SKU 数"
+    priority: 4
+
+  - id: dead_stock
+    label: "滞销 SKU"
+    icon: "💤"
+    format: number
+    compare: wow
+    description: "近 7 天无出库的 SKU 数"
+    priority: 5
+
+  - id: turnover_rate
+    label: "库存周转率"
+    icon: "🔄"
+    format: percent
+    compare: wow
+    description: "近 7 天出库金额 / 平均库存金额"
+    priority: 6
+
+  - id: sell_through_top
+    label: "最畅销品类"
+    icon: "🏆"
+    format: text
+    description: "昨日出库量最大的品类"
+    priority: 7
+
+  - id: restock_urgency
+    label: "紧急补货"
+    icon: "🚨"
+    format: number
+    compare: wow
+    description: "库存 < 安全库存 50% 的 SKU（需今日补货）"
+    alert: { gt: 10 }
+    priority: 8
+
+# ── 图表（10 张） ──
+charts:
+  - id: abc_pie
+    type: pie
+    title: "ABC 分类（出库金额占比）"
+    description: "A类（前70%）/ B类（70-90%）/ C类（90-100%），指导库存策略"
+    priority: 1
+
+  - id: daily_outbound
+    type: dual_axis
+    title: "每日出库量 & 出库金额趋势"
+    description: "14 天趋势，标注库存异常事件"
+    annotate_events: true
+    priority: 2
+
+  - id: low_stock_bar
+    type: bar_h
+    title: "低库存预警 TOP 15"
+    description: "库存最紧张的 15 个 SKU，按库存缺口排序"
+    priority: 3
+
+  - id: dead_stock_bar
+    type: bar_h
+    title: "滞销 SKU 库存积压 TOP 10"
+    description: "库存最高但出库最少的 10 个 SKU，占用资金"
+    priority: 4
+
+  - id: category_turnover
+    type: bar_dual
+    title: "各品类出库量 & 周转率"
+    description: "哪些品类周转快、哪些积压"
+    priority: 5
+
+  - id: warehouse_outbound
+    type: bar
+    title: "各仓库出库量"
+    description: "5 个仓库的出库量对比，看哪个仓最忙"
+    priority: 6
+
+  - id: category_inventory
+    type: pie
+    title: "各品类库存金额占比"
+    description: "哪些品类占了最多的库存资金"
+    priority: 7
+
+  - id: heatmap_wh_cat
+    type: heatmap
+    title: "仓库 × 品类 库存分布"
+    description: "哪个仓放了什么品类、库存金额多少"
+    priority: 8
+
+  - id: daily_low_stock_trend
+    type: line
+    title: "低库存 SKU 数日趋势"
+    description: "预警数在增加还是减少？"
+    priority: 9
+
+  - id: channel_outbound
+    type: bar
+    title: "各渠道出库量"
+    description: "哪个渠道在大量消耗库存"
+    priority: 10
+
+# ── 表格（2 张） ──
+tables:
+  - id: low_stock_detail
+    title: "⚠️ 低库存预警明细（需补货）"
+    columns:
+      - { key: sku, label: "SKU" }
+      - { key: category, label: "品类" }
+      - { key: inventory, label: "当前库存" }
+      - { key: safety, label: "安全库存" }
+      - { key: gap, label: "缺口" }
+      - { key: daily_avg, label: "日均出库" }
+      - { key: days_left, label: "可售天数" }
+      - { key: warehouse, label: "仓库" }
+    priority: 1
+
+  - id: dead_stock_detail
+    title: "💤 滞销 SKU 明细（占用资金 TOP 15）"
+    columns:
+      - { key: sku, label: "SKU" }
+      - { key: category, label: "品类" }
+      - { key: inventory, label: "库存量" }
+      - { key: inventory_value, label: "库存金额" }
+      - { key: days_no_sale, label: "无出库天数" }
+      - { key: warehouse, label: "仓库" }
+    priority: 2
+
+# ── 自动洞察规则 ──
+insights:
+  - id: low_stock_critical
+    label: "严重缺货"
+    rule: "库存 < 安全库存 50% 的 SKU 数 > 10"
+    severity: critical
+
+  - id: dead_stock_warning
+    label: "滞销积压"
+    rule: "滞销 SKU 库存金额 > ¥10万"
+    severity: warning
+
+  - id: turnover_drop
+    label: "周转率下降"
+    rule: "周周转率环比下降 > 20%"
+    severity: warning
+
+  - id: category_stockout
+    label: "品类缺货"
+    rule: "某品类低库存 SKU 占比 > 30%"
+    severity: critical
+
+  - id: warehouse_imbalance
+    label: "仓库不均"
+    rule: "单仓出库占比 > 35%"
+    severity: warning
+
+  - id: seasonal_surge
+    label: "季节性飙升"
+    rule: "某品类出库量周环比增长 > 50%"
+    severity: info
+
+  - id: slow_mover
+    label: "慢动销"
+    rule: "动销率 < 60%（近7天有出库的SKU占比）"
+    severity: warning
+
+# ── 数据要求 ──
+data_requirements:
+  sku_master: "assets/example_data/wh_sku_master.csv (SKU主数据)"
+  outbound: "assets/example_data/wh_outbound_14d.csv (出库明细)"
+  required_columns: [sku_id, 商品名称, 品类, 单位成本, 安全库存, 当前库存, 仓库, 出库数量, 日期]

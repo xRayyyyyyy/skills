@@ -1,0 +1,33 @@
+# 客服日报配置 (service)
+# 客服角色：售后质量优先——退了多少、投诉在哪、体验如何
+
+role:
+  id: service
+  name: "客服日报"
+  icon: "🎧"
+  description: "客户体验优先——投诉、退款、满意度"
+  header_gradient: ["#6a3093", "#a044ff"]
+
+# KPI 侧重：退款和投诉
+kpis:
+  - { id: refund_rate, label: "退款率", icon: "🔄", format: percent, compare: dod, priority: 1 }
+  - { id: orders, label: "订单数", icon: "📦", format: number, compare: dod, priority: 2 }
+  - { id: gmv, label: "GMV", icon: "💰", format: money, compare: dod, priority: 3 }
+  - { id: aov, label: "客单价", icon: "🛒", format: money, compare: dod, priority: 4 }
+  - { id: cvr, label: "转化率", icon: "🎯", format: percent, compare: dod, priority: 5 }
+  - { id: wow, label: "周同比", icon: "📈", format: percent_delta, compare: wow, priority: 6 }
+
+# 图表侧重：退款分布
+charts:
+  - { id: channel_pie, type: pie, title: "渠道 GMV 占比", priority: 1 }
+  - { id: daily_trend, type: dual_axis, title: "每日GMV趋势", priority: 2 }
+  - { id: category_rank, type: bar_h, title: "品类排名", priority: 3 }
+  - { id: region_bar, type: bar, title: "区域分布", priority: 4 }
+  - { id: channel_cvr, type: bar_dual, title: "渠道效率对比", priority: 5 }
+
+# 洞察：售后异常
+insights:
+  - { id: refund_spike, label: "退款异常", severity: critical, rule: "退款率 > 5%" }
+  - { id: aov_drop, label: "客单价下降", severity: warning, rule: "AOV下降 > 20%" }
+  - { id: cvr_anomaly, label: "转化率异常", severity: warning, rule: "CVR波动 > 40%" }
+  - { id: wow_alert, label: "周同比告警", severity: warning, rule: "周同比 < -10%" }

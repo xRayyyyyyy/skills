@@ -1,0 +1,207 @@
+# 运营日报配置 (ops)
+# 运营角色：流量→转化全漏斗分析，渠道效率拆解，品类/趋势/异常检测
+
+role:
+  id: ops
+  name: "运营日报"
+  icon: "📊"
+  description: "流量→转化全漏斗分析，渠道效率拆解，品类/趋势/异常检测"
+  header_gradient: ["#2563eb", "#7c3aed"]   # 蓝紫渐变
+
+# ── KPI 卡片（8 张：核心指标 + 用户质量 + 渠道效率） ──
+kpis:
+  # 核心流量漏斗
+  - id: gmv
+    label: "GMV"
+    icon: "💰"
+    format: money
+    compare: dod
+    priority: 1
+  - id: orders
+    label: "订单数"
+    icon: "📦"
+    format: number
+    compare: dod
+    priority: 2
+  - id: aov
+    label: "客单价"
+    icon: "🛒"
+    format: money
+    compare: dod
+    priority: 3
+  - id: cvr
+    label: "转化率"
+    icon: "🎯"
+    format: percent
+    compare: dod
+    alert: { lt: 3.0 }
+    priority: 4
+  - id: uv
+    label: "UV"
+    icon: "👁️"
+    format: number
+    compare: dod
+    priority: 5
+  # 用户质量
+  - id: new_gmv_share
+    label: "新客 GMV 占比"
+    icon: "🆕"
+    format: percent
+    compare: dod
+    description: "新客贡献 GMV 占比，评估拉新效率和用户结构健康度"
+    priority: 6
+  - id: repeat_rate
+    label: "老客复购率"
+    icon: "🔁"
+    format: percent
+    compare: wow
+    description: "近 7 天老客中再次购买的比例"
+    priority: 7
+  # 效率
+  - id: channel_efficiency
+    label: "渠道效率"
+    icon: "⚡"
+    format: money
+    compare: dod
+    description: "GMV / UV × 1000（每千 UV 产出），最高效渠道"
+    priority: 8
+  # 趋势
+  - id: wow
+    label: "周同比"
+    icon: "📈"
+    format: percent_delta
+    compare: wow
+    alert: { lt: -10 }
+    priority: 9
+
+# ── 图表（10 张：渠道/品类/趋势 + 用户/区域/时段/金额段） ──
+charts:
+  - id: channel_cvr
+    type: bar_dual
+    title: "渠道 GMV & 转化率对比"
+    description: "各渠道销售额（柱）+ 转化率（折线），一眼看出哪个渠道效率最高"
+    annotation: "x=渠道, y1=销售金额, y2=转化率"
+    priority: 1
+  - id: daily_trend
+    type: dual_axis
+    title: "每日 GMV & 转化率趋势"
+    description: "14 天趋势，自动标注周末和异常事件"
+    annotate_events: true
+    priority: 2
+  - id: category_rank
+    type: bar_h
+    title: "品类 GMV 排名"
+    annotation: "x=销售金额, y=品类, top_n=8"
+    priority: 3
+  - id: new_vs_returning
+    type: bar_stacked
+    title: "各渠道新客 vs 老客 GMV 对比"
+    description: "一眼看出哪个渠道依赖新客、哪个靠老客复购"
+    priority: 4
+  - id: channel_pie
+    type: pie
+    title: "渠道销售额占比"
+    priority: 5
+  - id: region_bar
+    type: bar
+    title: "区域销售额分布"
+    description: "7 大区域 GMV，华东是否撑起半边天？"
+    priority: 6
+  - id: heatmap
+    type: heatmap
+    title: "渠道 × 品类 销售额矩阵"
+    priority: 7
+  - id: hour_heatmap
+    type: heatmap
+    title: "渠道 × 时段 订单分布"
+    description: "哪个渠道在哪个时段是高峰？指导分时运营策略"
+    priority: 8
+  - id: order_segment
+    type: pie_double
+    title: "订单金额段占比（数量 vs GMV）"
+    description: "小单（<¥100）/ 中单（¥100-500）/ 大单（>¥500），双饼图对比"
+    priority: 9
+  - id: daily_category_trend
+    type: line
+    title: "TOP 5 品类日 GMV 走势"
+    priority: 10
+
+# ── 表格（2 张） ──
+tables:
+  - id: channel_detail
+    title: "渠道运营明细"
+    columns:
+      - { key: 渠道, label: "渠道" }
+      - { key: gmv, label: "GMV", format: money }
+      - { key: orders, label: "订单数", format: number }
+      - { key: uv, label: "UV", format: number }
+      - { key: cvr, label: "转化率", format: percent }
+      - { key: aov, label: "客单价", format: money }
+      - { key: new_gmv_share, label: "新客GMV占比", format: percent }
+      - { key: refund_rate, label: "退款率", format: percent }
+      - { key: delta, label: "环比", format: percent_delta }
+    priority: 1
+
+  - id: category_detail
+    title: "品类运营明细"
+    columns:
+      - { key: 品类, label: "品类" }
+      - { key: gmv, label: "GMV", format: money }
+      - { key: orders, label: "订单数", format: number }
+      - { key: wow, label: "周环比", format: percent_delta }
+      - { key: new_rate, label: "新客占比", format: percent }
+      - { key: top_channel, label: "最佳渠道", format: text }
+    priority: 2
+
+# ── 自动洞察规则（9 条） ──
+insights:
+  - id: top_channel
+    label: "最佳渠道"
+    rule: "渠道 GMV + CVR 综合排名第 1"
+    severity: info
+
+  - id: cvr_anomaly
+    label: "转化率异常"
+    rule: "任一渠道 CVR 较前日波动 > 40%"
+    severity: critical
+
+  - id: aov_drop
+    label: "客单价下降"
+    rule: "任一渠道 AOV 较前日下降 > 20%"
+    severity: warning
+
+  - id: wow_alert
+    label: "周同比告警"
+    rule: "近 7 天 GMV 较前 7 天变化 < -10% 或 > +20%"
+    severity: warning
+
+  - id: category_surge
+    label: "品类飙升"
+    rule: "任一品类周 GMV 环比增长 > 30%"
+    severity: info
+
+  - id: channel_concentration
+    label: "渠道集中度"
+    rule: "TOP 1 渠道 GMV 占比 > 40%"
+    severity: warning
+
+  - id: region_concentration
+    label: "区域集中度"
+    rule: "TOP 1 区域 GMV 占比 > 35%"
+    severity: warning
+
+  - id: new_customer_quality
+    label: "新客质量"
+    rule: "新客 AOV < 老客 AOV 的 60%，拉新效率低"
+    severity: info
+
+  - id: refund_spike
+    label: "退款异常"
+    rule: "任一渠道退款率 > 5%"
+    severity: warning
+
+# ── 数据要求 ──
+data_requirements:
+  min_days: 14              # 最少需要 14 天数据（支持周同比）
+  required_columns: [日期, 渠道, 品类, 销售金额, UV, 退款金额, 成本]
+  optional_columns: [商品名称, 数量, 单价, 区域, 是否新客]

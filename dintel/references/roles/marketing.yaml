@@ -1,0 +1,35 @@
+# 投放日报配置 (marketing)
+# 投放角色：获客效率优先——花了多少、带来多少新客、哪个渠道最值
+
+role:
+  id: marketing
+  name: "投放日报"
+  icon: "📣"
+  description: "投放效率优先——花多少钱、带来多少、值不值"
+  header_gradient: ["#f12711", "#f5af19"]
+
+# KPI 侧重：ROI和新客
+kpis:
+  - { id: gmv, label: "GMV", icon: "💰", format: money, compare: dod, priority: 1 }
+  - { id: gross_margin, label: "毛利率", icon: "💹", format: percent, priority: 2 }
+  - { id: new_gmv_share, label: "新客GMV占比", icon: "🆕", format: percent, compare: dod, priority: 3 }
+  - { id: orders, label: "订单数", icon: "📦", format: number, compare: dod, priority: 4 }
+  - { id: cvr, label: "转化率", icon: "🎯", format: percent, compare: dod, priority: 5 }
+  - { id: aov, label: "客单价", icon: "🛒", format: money, compare: dod, priority: 6 }
+  - { id: wow, label: "周同比", icon: "📈", format: percent_delta, compare: wow, priority: 7 }
+
+# 图表侧重：渠道效率和获客
+charts:
+  - { id: channel_cvr, type: bar_dual, title: "渠道 GMV & 转化率", priority: 1 }
+  - { id: new_vs_returning, type: bar_stacked, title: "新客 vs 老客 GMV", priority: 2 }
+  - { id: daily_trend, type: dual_axis, title: "每日GMV趋势", priority: 3 }
+  - { id: channel_pie, type: pie, title: "渠道占比", priority: 4 }
+  - { id: category_rank, type: bar_h, title: "品类排名", priority: 5 }
+
+# 洞察：获客效率
+insights:
+  - { id: top_channel, label: "最佳渠道", severity: info, rule: "综合GMV+CVR排名第1" }
+  - { id: cvr_anomaly, label: "转化率异常", severity: critical, rule: "CVR波动 > 40%" }
+  - { id: new_customer_quality, label: "新客质量", severity: info, rule: "新客AOV < 老客60%" }
+  - { id: channel_concentration, label: "渠道集中度", severity: warning, rule: "TOP1 > 40%" }
+  - { id: wow_alert, label: "周同比告警", severity: warning, rule: "周同比 < -10%" }

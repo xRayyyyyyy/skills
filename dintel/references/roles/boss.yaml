@@ -1,0 +1,39 @@
+# 老板日报配置 (boss)
+# 老板角色：盈亏与风险概览——赚了多少、涨没涨、有没有坑
+
+role:
+  id: boss
+  name: "老板日报"
+  icon: "👔"
+  description: "公司健康度优先——赚多少、涨没涨、有没有坑"
+  header_gradient: ["#0f3443", "#34e89e"]
+
+# KPI 侧重：盈亏和异常告警
+kpis:
+  - { id: gmv, label: "GMV", icon: "💰", format: money, compare: dod, priority: 1 }
+  - { id: gross_margin, label: "毛利率", icon: "💹", format: percent, priority: 2 }
+  - { id: refund_rate, label: "退款率", icon: "🔄", format: percent, compare: dod, priority: 3 }
+  - { id: orders, label: "订单数", icon: "📦", format: number, compare: dod, priority: 4 }
+  - { id: aov, label: "客单价", icon: "🛒", format: money, compare: dod, priority: 5 }
+  - { id: wow, label: "周同比", icon: "📈", format: percent_delta, compare: wow, priority: 6 }
+
+# 图表侧重：趋势和风险
+charts:
+  - { id: daily_trend, type: dual_axis, title: "每日GMV趋势", priority: 1 }
+  - { id: channel_pie, type: pie, title: "渠道占比", priority: 2 }
+  - { id: category_rank, type: bar_h, title: "品类排名", priority: 3 }
+  - { id: channel_cvr, type: bar_dual, title: "渠道效率对比", priority: 4 }
+  - { id: region_bar, type: bar, title: "区域分布", priority: 5 }
+
+# 表格：盈亏汇总
+tables:
+  - id: profit_summary
+    title: "渠道盈亏汇总"
+    priority: 1
+
+# 洞察：只关注需要决策的异常
+insights:
+  - { id: wow_alert, label: "周同比告警", severity: critical, rule: "周同比 < -10% 或 > +20%" }
+  - { id: refund_spike, label: "退款异常", severity: critical, rule: "退款率 > 5%" }
+  - { id: channel_concentration, label: "渠道集中度", severity: warning, rule: "TOP1 渠道 > 40%" }
+  - { id: margin_alert, label: "毛利率告警", severity: warning, rule: "毛利率 < 15%" }
